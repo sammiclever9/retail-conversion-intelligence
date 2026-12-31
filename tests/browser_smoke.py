@@ -18,7 +18,8 @@ with sync_playwright() as p:
         assert page.locator("#ap").inner_text() == "0.342"
         page.get_by_role("link", name="Explore the holdout").click()
         assert page.locator("#flag").inner_text() == "967"
-        page.screenshot(path=str(ROOT / "assets/studio-preview.png"), full_page=True)
+        if os.environ.get("RETAIL_CAPTURE_PREVIEW") == "1":
+            page.screenshot(path=str(ROOT / "assets/studio-preview.png"), full_page=True)
         page.select_option("#period", "Dec")
         assert page.locator("#prec").inner_text() == "25.2%"
         page.select_option("#cutoff", "1")

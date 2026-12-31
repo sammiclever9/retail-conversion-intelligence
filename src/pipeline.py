@@ -105,14 +105,8 @@ def summarize(y, p, threshold):
                 precision=tp/(tp+fp) if tp+fp else None, recall=tp/(tp+fn) if tp+fn else None)
 
 
-def run(refresh=False, out=None):
-    d = load(refresh)
-    validate(d)
-    out = Path(out or ROOT / "output")
-    out.mkdir(parents=True, exist_ok=True)
-    month = d.Month.map(MONTH)
-    part = partition(month)
-    tr, ca, te = [part == s for s in ["train", "calibration", "test"]]
+def fit_baseline(d, tr, ca):
+    """Exact V1 estimator: fit on training months, calibrate on October only."""
     x, y = features(d), d.Revenue.astype(int)
     prep = ColumnTransformer([("num", StandardScaler(), NUM),
                               ("cat", OneHotEncoder(handle_unknown="ignore"), CONTEXT)])
@@ -123,6 +117,18 @@ def run(refresh=False, out=None):
     calib.fit(model.decision_function(x.loc[ca]).reshape(-1, 1), y.loc[ca])
     def predict(frame):
         return calib.predict_proba(model.decision_function(frame).reshape(-1, 1))[:, 1]
+    return x, y, model, predict
+
+
+def run(refresh=False, out=None):
+    d = load(refresh)
+    validate(d)
+    out = Path(out or ROOT / "output")
+    out.mkdir(parents=True, exist_ok=True)
+    month = d.Month.map(MONTH)
+    part = partition(month)
+    tr, ca, te = [part == s for s in ["train", "calibration", "test"]]
+    x, y, model, predict = fit_baseline(d, tr, ca)
     cp, pp = predict(x.loc[ca]), predict(x.loc[te])
     raw = model.predict_proba(x.loc[te])[:, 1]
     yt = y.loc[te].to_numpy()

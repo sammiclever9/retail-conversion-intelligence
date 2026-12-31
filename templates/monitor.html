@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retail Conversion Intelligence | Capacity monitor</title><style>/*STYLE*/
+.monitor-hero{max-width:940px}.controls{max-width:650px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid2>.panel{min-width:0}
+.pair{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:8px 0 2px}.pair b{font-variant-numeric:tabular-nums}
+.track{height:14px;border-radius:3px;background:#e6ede9;overflow:hidden;margin-bottom:12px}.track i{display:block;height:100%;background:#08776d}.track.ref i{background:repeating-linear-gradient(135deg,#8c581f 0,#8c581f 3px,#e8c99f 3px,#e8c99f 6px)}
+.subtle{color:#425860;font-size:.93rem}.tablewrap{outline-offset:2px}.tablewrap:focus{outline:2px solid #075d53}caption{text-align:left;padding-bottom:6px;font-weight:600}.stat{font-weight:700;color:#254b4a}
+@media(max-width:740px){.grid2{grid-template-columns:1fr}.grid2>.panel{margin-bottom:0}.grid2{margin-bottom:14px}.tile small{min-width:0}.tile{gap:6px}header{flex-direction:column}.brand{max-width:none}}
+</style></head><body>
+<header><span class="brand">Retail / Intelligence</span><nav aria-label="Main"><a href="index.html">Evidence hub</a><a href="studio.html">Launch studio</a><a href="monitor.html" aria-current="page">Capacity monitor</a></nav></header>
+<main><section class="hero monitor-hero"><div class="kicker">Monitoring notebook / 01</div><h1>One team, one review budget.</h1>
+<p class="lede">If analysts can review only 100 completed shopping sessions, how many buyers would they find near the top of the model's list? Compare the ranking with a random list of the same size, then check how closely the probabilities matched reality.</p></section>
+<div class="controls"><label>Held-out month<select id="month"><option value="Nov">November</option><option value="Dec">December</option></select></label><label>Reviews available per month<select id="budget">/*OPTIONS*/</select></label></div>
+<div class="metrics" aria-live="polite" aria-atomic="true"><div class="tile"><span>Buyers in ranked queue</span><strong id="captured"></strong><small id="reviewed"></small></div><div class="tile"><span>Precision</span><strong id="precision"></strong><small>Buyers per session reviewed</small></div><div class="tile"><span>Recall</span><strong id="recall"></strong><small id="denom"></small></div></div>
+<div class="grid2"><section class="panel"><div class="kicker">01 / Equal workload</div><h2>Ranking versus random review</h2><div class="pair"><span>Buyers in ranked list</span><b id="ranked-label"></b></div><div class="track" aria-hidden="true"><i id="ranked-bar"></i></div><div class="pair"><span>Expected at random</span><b id="random-label"></b></div><div class="track ref" aria-hidden="true"><i id="random-bar"></i></div><p class="subtle" id="random-note"></p><p id="missed"></p></section>
+<section class="panel"><div class="kicker">02 / Original policy</div><h2>A cutoff is not a capacity limit</h2><p id="fixed-policy"></p><p class="subtle">This score cutoff was set in October. It fixes the minimum score, not the number of reviews. The two policies need not have the same workload.</p><a href="studio.html">Explore the original cutoff</a></section></div>
+<section class="panel"><div class="kicker">03 / Probability check</div><h2>What actually happened?</h2><p id="calibration"></p><p id="brier" class="subtle"></p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Scroll probability band table"><table><caption id="band-caption"></caption><thead><tr><th scope="col">October score band</th><th scope="col">Sessions</th><th scope="col">Mean forecast</th><th scope="col">Bought</th><th scope="col">95% interval for bought</th></tr></thead><tbody id="bands"></tbody></table></div>
+<p class="subtle">Band 1 has the lowest scores; band 5 has the highest. The same October cut points apply to both months. Intervals use Wilson's method for the observed rate, assuming independent sessions. They are not forecast intervals.</p></section>
+<section class="panel"><div class="kicker">04 / Score drift</div><h2>Did the distribution of scores move?</h2><p id="drift"></p><p class="subtle">The maximum difference between the two cumulative score distributions is the KS distance. Zero means identical distributions. A difference describes the scores, not its cause or the model's business value.</p></section>
+<p class="note">This is a second look at the original November and December holdout, not independent new validation. Only completed sessions are analyzed. Finding buyers in an archive does not show that contacting them would increase sales.</p></main>
+<footer>Independent portfolio study. Data: <a href="https://doi.org/10.24432/C5F88Q">Sakar &amp; Kastro, UCI</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Aggregate evidence only. Works offline.</footer>
+<script>
+const D=/*DATA*/;
+const byId=id=>document.getElementById(id), set=(id,v)=>byId(id).textContent=v;
+const pct=v=>v==null?"Not defined":(100*v).toFixed(1)+"%", f=(v,n=1)=>v.toFixed(n), num=v=>v.toLocaleString("en-US"), names={Nov:"November",Dec:"December"};
+function draw(){
+ const m=byId("month").value,k=Number(byId("budget").value),row=D.capacity.find(r=>r.month===m&&r.budget===k),a=D.monthly.find(r=>r.month===m),s=D.drift.find(r=>r.month===m);
+ set("captured",row.captured);set("reviewed",k+" sessions reviewed");set("precision",pct(row.precision));set("recall",pct(row.recall));set("denom","Of "+num(row.purchases)+" buyers that month");
+ set("ranked-label",row.captured+" / "+k);set("random-label",f(row.random_expected)+" / "+k);
+ byId("ranked-bar").style.width=pct(row.precision);byId("random-bar").style.width=pct(row.random_precision);
+ set("random-note","Both bars use the full "+k+"-review budget as their scale. A random list of this size would contain "+f(row.random_expected)+" buyers on average. Its central 95% range is "+row.random_p025+" to "+row.random_p975+" buyers, sampling without replacement.");
+ set("missed","The ranked list missed "+num(row.missed)+" of the month's "+num(row.purchases)+" purchasing sessions. "+num(row.nonbuyers_reviewed)+" reviewed sessions did not end in a purchase.");
+ set("fixed-policy","The October cutoff of "+f(a.cutoff,4)+" flagged "+num(a.cutoff_reviewed)+" of "+num(a.sessions)+" sessions in "+names[m]+". It found "+a.cutoff_captured+" buyers: "+pct(a.cutoff_precision)+" precision and "+pct(a.cutoff_recall)+" recall.");
+ set("calibration",names[m]+" recorded "+num(a.purchases)+" purchases in "+num(a.sessions)+" sessions ("+pct(a.prevalence)+"). The adjusted probabilities implied "+f(a.expected_purchases)+" purchases ("+pct(a.mean_score)+"). The observed rate was "+f(Math.abs(a.gap_pp),2)+" percentage points "+(a.gap_pp<0?"below":"above")+" the mean forecast.");
+ set("brier","Average squared probability error (Brier; lower is better): "+f(a.brier_adjusted,4)+" after the October adjustment, versus "+f(a.brier_raw,4)+" using the original logistic probabilities.");
+ set("band-caption",names[m]+": do sessions with similar scores buy at the forecast rate?");byId("bands").replaceChildren();
+ for(const r of D.reliability.filter(v=>v.month===m)){ const tr=byId("bands").insertRow();[String(r.band),num(r.sessions),pct(r.mean_score),pct(r.observed),pct(r.wilson_lo95)+" to "+pct(r.wilson_hi95)].forEach((v,i)=>{let td=document.createElement(i?"td":"th"); if(!i)td.scope="row";td.textContent=v;tr.appendChild(td)}) }
+ set("drift","Using October's "+s.reference_n+" sessions as the reference, the largest gap was "+f(s.ks_distance*100,1)+" percentage points (KS "+f(s.ks_distance,3)+"). At a score of about "+f(s.score_at_max_gap,3)+", "+pct(s.month_cdf)+" of "+names[m]+"'s "+num(s.sessions)+" scores were at or below that value, compared with "+pct(s.reference_cdf)+" in October.");
+}
+byId("month").addEventListener("change",draw);byId("budget").addEventListener("change",draw);draw();
+</script></body></html>
