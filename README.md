@@ -28,7 +28,7 @@
 | ROC AUC (higher is better) | 0.500 | 0.705 | 0.705 |
 | Brier error (lower is better) | 0.1721 | **0.1545** | 0.1570 |
 
-Of 4,725 held-out sessions, 976 ended in a purchase. A model built without transaction-derived page values ranked sessions better than the constant-score reference (average precision 0.342, fixed-model bootstrap 95% interval 0.321–0.372). October recalibration preserved the order of the scores but **slightly worsened probability error** relative to the unadjusted model. A better ranking is not a guarantee of accurate probability estimates.
+Of 4,725 held-out sessions, 976 ended in a purchase. A model built without transaction-derived page values ranked sessions better than the constant-score reference (average precision 0.342, fixed-model bootstrap 95% interval 0.321-0.372). October recalibration preserved the order of the scores but **slightly worsened probability error** relative to the unadjusted model. A better ranking is not a guarantee of accurate probability estimates.
 
 The score cutoff intended to flag about one in five October sessions flagged **967 of 4,725** in the holdout. It found **357 of 976 purchases**: precision 36.9%, recall 36.6%. November precision was 42.1%, December precision 25.2%, even though the cutoff did not change. **Recommendation:** monitor observed purchase rates and calibration by month before designing a prospective experiment. A list of buyers is not evidence that contacting them changes their behavior.
 
@@ -36,7 +36,7 @@ The score cutoff intended to flag about one in five October sessions flagged **9
 
 1. **Ingest:** verify a pinned SHA-256, enforce the 18-column schema, validate domains, and quantify repeated source rows without erasing legitimate sessions.
 2. **Transform:** derive log-transformed counts/durations and product-page share, and fit encoders/scalers on training data only. SQL builds a monthly fact table and reconciles counts to source.
-3. **Evaluate:** fit on the available February–September months (7,056 sessions), adjust score scale in October (549), and evaluate once on untouched November–December (4,725).
+3. **Evaluate:** fit on the available February-September months (7,056 sessions), adjust score scale in October (549), and evaluate once on untouched November-December (4,725).
 4. **Deliver:** aggregate CSVs, a chart, and a two-page self-contained web exhibit. The studio exposes both false positives and missed purchases as the cutoff changes.
 
 ## Run locally
