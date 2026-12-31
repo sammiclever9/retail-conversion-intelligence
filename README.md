@@ -1,5 +1,7 @@
 # Retail Conversion Intelligence
 
+**Explore online:** [Intelligence Hub](https://sammiclever9.github.io/studios/retail-conversion-intelligence/index.html) · [Launch Studio](https://sammiclever9.github.io/studios/retail-conversion-intelligence/studio.html)
+
 **Which completed browsing sessions were more likely to end in a purchase, and does one review cutoff behave consistently month to month?** This independent retail case study turns the original UCI session file into audited SQL totals, a time-separated prediction experiment, and an interactive decision aid. It is not a study of a named retailer or a deployed customer-targeting system.
 
 ![Chart of conversion by observed month and precision among flagged November and December sessions](assets/holdout.png)
