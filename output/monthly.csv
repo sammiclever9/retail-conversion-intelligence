@@ -1,0 +1,11 @@
+month_number,month,partition,sessions,purchases,purchase_rate
+2,Feb,train,184,3,0.01630435
+3,Mar,train,1907,192,0.1006817
+5,May,train,3364,365,0.10850178
+6,June,train,288,29,0.10069444
+7,Jul,train,432,66,0.15277778
+8,Aug,train,433,76,0.17551963
+9,Sep,train,448,86,0.19196429
+10,Oct,calibration,549,115,0.20947177
+11,Nov,test,2998,760,0.25350233
+12,Dec,test,1727,216,0.12507238

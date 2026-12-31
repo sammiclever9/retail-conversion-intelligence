@@ -1,0 +1,5 @@
+data/online_shoppers_intention.csv -text
+*.png binary
+*.py text eol=lf
+*.html text eol=lf
+*.md text eol=lf
